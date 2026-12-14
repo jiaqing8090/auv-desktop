@@ -6,7 +6,12 @@ contextBridge.exposeInMainWorld("auv", {
     get: () => ipcRenderer.invoke("settings:get"),
     set: (patch) => ipcRenderer.invoke("settings:set", patch),
     setAiKey: (key) => ipcRenderer.invoke("settings:setAiKey", key),
-    getAiKey: () => ipcRenderer.invoke("settings:getAiKey"),
+  },
+  ai: {
+    run: (opts) => ipcRenderer.invoke("ai:run", opts),
+    stop: () => ipcRenderer.invoke("ai:stop"),
+    history: (id, rows) => ipcRenderer.invoke("ai:history", id, rows),
+    listen: (fn) => ipcRenderer.on("ai:chunk", (_, id, s) => fn(id, s)),
   },
   cloud: (opts) => ipcRenderer.invoke("cloud:request", opts),
   auth: {

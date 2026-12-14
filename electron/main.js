@@ -346,7 +346,7 @@ ipcMain.handle("settings:setAiKey", (_e, key) => {
   saveSettings({ aiApiKeyEnc: enc });
   return publicSettings();
 });
-ipcMain.handle("settings:getAiKey", () => {
+function aiKey() {
   if (!settings.aiApiKeyEnc) return "";
   try {
     const raw = Buffer.from(settings.aiApiKeyEnc, "base64");
@@ -356,6 +356,15 @@ ipcMain.handle("settings:getAiKey", () => {
   } catch {
     return "";
   }
+}
+require("./ai").register({
+  ipcMain,
+  safeStorage,
+  settings: () => settings,
+  key: aiKey,
+  fs,
+  path,
+  userDir: USER_DIR,
 });
 
 ipcMain.handle("cloud:request", (_e, opts) => cloudRequest(opts));

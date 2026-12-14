@@ -202,3 +202,76 @@ output {
 input[type="checkbox"] {
   width: auto;
 }
+
+aside:has(.ai-row),
+aside:has(#partial) {
+  width: clamp(370px, 34vw, 540px);
+}
+#panel {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ai-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.ai-row select {
+  min-width: 0;
+  flex: 1;
+  border: 1px solid #d5e3df;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+}
+.ai-row button {
+  flex: 1;
+}
+#panel .chosen {
+  background: #09695d;
+  color: #fff;
+  text-align: center;
+}
+.user {
+  justify-self: end;
+  max-width: 90%;
+}
+.user pre {
+  background: #d6efe7;
+  border-radius: 15px 15px 3px 15px;
+}
+.assistant pre {
+  background: transparent;
+  padding: 5px 0;
+  line-height: 1.8;
+}
+.assistant img {
+  max-width: 100%;
+  border-radius: 12px;
+  display: block;
+}
+.hint,
+.note pre,
+#panel article button {
+  font-size: 12px;
+  color: #466961;
+}
+.issue {
+  color: #963d24;
+  background: #fff0e9;
+}
+.review {
+  max-height: 35vh;
+  overflow: auto;
+  border: 1px solid #eac788;
+}
+#partial:empty {
+  display: none;
+}
+article {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+#panel textarea {
+  min-height: 94px;
+  padding: 12px;
+}

@@ -9,7 +9,6 @@ let current,
   auth,
   cloudAI = {},
   quota,
-  chat = [],
   timer,
   syncing,
   runResult;
@@ -263,7 +262,7 @@ function account() {
       const old = auth;
       await api.auth.clear();
       auth = null;
-      chat = [];
+      assistant.reset();
       quota = runResult = null;
       cloudAI = {};
       paint();
@@ -293,7 +292,7 @@ function account() {
         await api.auth.save({ token: d.token, user: d.user });
         auth = { token: d.token, user: d.user };
         cloudAI = d.ai || {};
-        chat = [];
+        assistant.reset();
         paint();
         show("账号");
         await profile();
@@ -301,42 +300,6 @@ function account() {
         busy = false;
       }
     });
-}
-function ai(text) {
-  const history = chat;
-  for (const m of chat)
-    el("pre", (m.role === "user" ? "我　" : "AUV　") + m.content);
-  const q = field("输入问题，或在网页选中文字后右键提问", text, "area");
-  btn("发送", async () => {
-    const endpoint = settings.aiEndpoint || cloudAI.endpoint,
-      model = settings.aiModel || cloudAI.model;
-    if (!model || !endpoint) throw Error("请先登录或在设置中填写模型和接口");
-    if (!settings.aiEndpoint && cloudAI.enabled === false)
-      throw Error("云端 AI 未开启");
-    if (!endpoint.startsWith("https://")) throw Error("AI 接口需使用 HTTPS");
-    if (!q.value.trim()) return;
-    const msg = { role: "user", content: q.value.trim() };
-    const messages = [...history.slice(-20), msg];
-    if (cloudAI.system_prompt)
-      messages.unshift({ role: "system", content: cloudAI.system_prompt });
-    const r = await api.cloud({
-      base: endpoint,
-      path: "/chat/completions",
-      method: "POST",
-      token: settings.aiEndpoint ? await api.settings.getAiKey() : "",
-      body: { model, messages },
-    });
-    const reply = r.data?.choices?.[0]?.message?.content;
-    if (!reply)
-      throw Error(r.error || r.data?.error?.message || "模型未返回内容");
-    history.push(msg, { role: "assistant", content: reply });
-    refresh("AI 助手");
-  });
-  btn("清空对话", () => {
-    chat = [];
-    show("AI 助手");
-  });
-  q.focus();
 }
 function sandbox() {
   if (!auth) {
@@ -421,10 +384,24 @@ function preferences() {
       "",
       "password",
     );
+  const picture = field("绘图模型（可选）", settings.imageModel || ""),
+    mcp = field("MCP HTTPS 地址（可选）", settings.mcpUrl || "");
   btn("保存设置", async () => {
     if (!web(home.value) || !web(search.value) || !search.value.includes("%s"))
       throw Error("请检查主页与搜索模板");
     const base = endpoint.value.trim();
+    for (const url of [base, mcp.value.trim()].filter(Boolean)) {
+      const u = new URL(url);
+      if (
+        u.protocol !== "https:" ||
+        u.username ||
+        u.password ||
+        u.search ||
+        u.hash
+      )
+        throw Error("接口必须为不带凭据、参数的 HTTPS 地址");
+    }
+    if (assistant.busy()) throw Error("请先停止当前 AI 任务");
     if ((base && !/^https:\/\//.test(base)) || (secret.value && !base))
       throw Error("请指定 HTTPS 模型接口");
     if (base !== settings.aiEndpoint || secret.value)
@@ -436,6 +413,8 @@ function preferences() {
       adblockExtra: extra.value,
       aiEndpoint: base,
       aiModel: model.value.trim(),
+      imageModel: picture.value.trim(),
+      mcpUrl: mcp.value.trim(),
     });
     show("设置");
     toast("已保存");
@@ -453,7 +432,7 @@ function show(name, text = "") {
   $("#account").textContent = auth ? "账号" : "登录";
   if (name === "账号") account();
   else if (name === "设置") preferences();
-  else if (name === "AI 助手") ai(text);
+  else if (name === "AI 助手") assistant.show(text);
   else if (name === "沙盒") sandbox();
   else if (name === "下载") {
     if (!downloads.length) el("div", "本次会话暂无下载");
