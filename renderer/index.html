@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; object-src 'none'; base-uri 'none'; frame-src https: http:; img-src 'self' data:; style-src 'self'"
+  /><title>AUV Browser</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <strong>AUV</strong>
+    <div id="tabs"></div>
+    <button id="add" title="新标签 Ctrl+T">＋</button>
+  </header>
+  <nav>
+    <button id="back" title="后退">←</button
+    ><button id="forward" title="前进">→</button
+    ><button id="reload" title="刷新">↻</button
+    ><input
+      id="address"
+      placeholder="搜索或输入网址"
+      spellcheck="false"
+    /><button id="star" title="收藏当前页">☆</button
+    ><button data-page="书签">书签</button><button data-page="历史">历史</button
+    ><button data-page="下载">下载</button
+    ><button data-page="AI 助手" class="primary">✦ AI</button
+    ><button data-page="沙盒">沙盒</button
+    ><button data-page="账号" id="account">登录</button
+    ><button data-page="设置" title="设置">⚙</button>
+  </nav>
+  <main>
+    <section id="pages">
+      <div id="start">
+        <div class="hero">
+          <small>AUV　/　BROWSER</small>
+          <h1>今天想探索什么？</h1>
+          <input id="search" placeholder="输入关键词或网址，按回车打开" />
+          <div id="quick"></div>
+        </div>
+      </div>
+    </section>
+    <aside hidden>
+      <div class="row"><b id="title"></b><button id="close">×</button></div>
+      <div id="panel"></div>
+    </aside>
+  </main>
+  <output hidden></output>
+  <script src="sync.js"></script>
+  <script src="app.js"></script>
+</html>
